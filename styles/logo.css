@@ -1,34 +1,35 @@
-body {
-  padding: 0;
-  margin: 0;
-  min-height: 200dvh;
-  background-color: var(--bg-color, #f3efec);
-}
-
 .progress {
-  height: 4px;
-  width: 0;
-  background-color: #fff;
   position: fixed;
   top: 0;
   left: 0;
-  animation: progress 1s linear;
+  height: 4px;
+  width: 0;
+  background-color: #fff;
+
+  animation: progress linear both;
+  animation-timeline: scroll(root);
 }
+
 @keyframes progress {
   to {
-    background-color: #FFAB6B;
+    background-color: #ffab6b;
     width: 100%;
   }
 }
 
-
-.progress {
-  /* Pause the animation */
-  animation-play-state: paused;
-  /* Bind the animation to scroll */
-  animation-delay: calc(var(--scroll) * -1s);
-  /* These last 2 properites clean up overshoot weirdness */
-  animation-iteration-count: 1;
-  animation-fill-mode: both;
+/* современные браузеры: чистый CSS */
+@supports (animation-timeline: scroll()) {
+  .progress {
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
 }
 
+/* остальные: управляем из JS */
+@supports not (animation-timeline: scroll()) {
+  .progress {
+    animation: progress linear both paused;
+    animation-delay: calc(var(--scroll, 0) * -1s);
+    animation-duration: 1s;
+  }
+}
